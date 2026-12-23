@@ -1,14 +1,3 @@
-"""
-SENTINEL - FastAPI Application
-
-Available modules:
-1. Health
-2. Dashboard overview
-3. Fraud alerts
-4. Transaction investigation
-5. Drift and change monitoring
-"""
-
 from fastapi import FastAPI, HTTPException, Query
 
 from fastapi.middleware.cors import CORSMiddleware
@@ -21,26 +10,26 @@ from app.services.monitoring_service import (
     MonitoringService
 )
 
+from app.services.feedback_service import (
+    FeedbackService
+)
 
-# --------------------------------------------------
-# 1. Application
-# --------------------------------------------------
+from app.schemas.feedback import FeedbackRequest
+
 
 app = FastAPI(
 
     title="SENTINEL Financial Crime Intelligence",
 
-    description=(
-        "Adaptive Financial Crime Intelligence Prototype"
-    ),
+    description="Adaptive Financial Crime Intelligence Prototype",
 
-    version="0.2.0"
+    version="0.3.0"
 
 )
 
 
 # --------------------------------------------------
-# 2. CORS
+# CORS
 # --------------------------------------------------
 
 app.add_middleware(
@@ -48,11 +37,8 @@ app.add_middleware(
     CORSMiddleware,
 
     allow_origins=[
-
         "http://localhost:5173",
-
         "http://127.0.0.1:5173"
-
     ],
 
     allow_credentials=True,
@@ -65,12 +51,14 @@ app.add_middleware(
 
 
 # --------------------------------------------------
-# 3. Initialize services lazily
+# Lazy service initialization
 # --------------------------------------------------
 
 _investigation_service = None
 
 _monitoring_service = None
+
+_feedback_service = None
 
 
 def get_investigation_service():
@@ -95,8 +83,19 @@ def get_monitoring_service():
     return _monitoring_service
 
 
+def get_feedback_service():
+
+    global _feedback_service
+
+    if _feedback_service is None:
+
+        _feedback_service = FeedbackService()
+
+    return _feedback_service
+
+
 # --------------------------------------------------
-# 4. Health
+# Health
 # --------------------------------------------------
 
 @app.get("/health")
@@ -109,13 +108,13 @@ def health():
 
         "application": "SENTINEL",
 
-        "version": "0.2.0"
+        "version": "0.3.0"
 
     }
 
 
 # --------------------------------------------------
-# 5. Dashboard overview
+# Dashboard overview
 # --------------------------------------------------
 
 @app.get("/api/overview")
@@ -135,23 +134,16 @@ def overview():
 
 
 # --------------------------------------------------
-# 6. Fraud alerts
+# Alerts
 # --------------------------------------------------
 
 @app.get("/api/alerts")
 
 def alerts(
 
-    limit: int = Query(
-        20,
-        ge=1,
-        le=100
-    ),
+    limit: int = Query(20, ge=1, le=100),
 
-    offset: int = Query(
-        0,
-        ge=0
-    )
+    offset: int = Query(0, ge=0)
 
 ):
 
@@ -171,7 +163,7 @@ def alerts(
 
 
 # --------------------------------------------------
-# 7. Investigation
+# Investigation
 # --------------------------------------------------
 
 @app.get("/api/investigations/{transaction_id}")
@@ -200,7 +192,7 @@ def investigate(transaction_id: str):
 
 
 # --------------------------------------------------
-# 8. Drift and change monitoring
+# Monitoring
 # --------------------------------------------------
 
 @app.get("/api/monitoring/summary")
@@ -222,5 +214,108 @@ def monitoring_summary():
 
         raise HTTPException(
             status_code=500,
+            detail=str(error)
+        )
+
+
+# --------------------------------------------------
+# Submit investigator feedback
+# --------------------------------------------------
+
+@app.post(
+    "/api/cases/transactions/{transaction_id}/feedback"
+)
+
+def submit_feedback(
+
+    transaction_id: str,
+
+    request: FeedbackRequest
+
+):
+
+    try:
+
+        return get_feedback_service().record_feedback(
+
+            transaction_id=transaction_id,
+
+            outcome=request.outcome,
+
+            notes=request.notes,
+
+            reviewer=request.reviewer
+
+        )
+
+    except KeyError as error:
+
+        raise HTTPException(
+            status_code=404,
+            detail=str(error)
+        )
+
+    except ValueError as error:
+
+        raise HTTPException(
+            status_code=400,
+            detail=str(error)
+        )
+
+    except FileNotFoundError as error:
+
+        raise HTTPException(
+            status_code=503,
+            detail=str(error)
+        )
+
+
+# --------------------------------------------------
+# List reviewed cases
+# --------------------------------------------------
+
+@app.get("/api/cases")
+
+def list_cases(
+
+    limit: int = Query(20, ge=1, le=100),
+
+    offset: int = Query(0, ge=0)
+
+):
+
+    try:
+
+        return get_feedback_service().get_cases(
+            limit=limit,
+            offset=offset
+        )
+
+    except FileNotFoundError as error:
+
+        raise HTTPException(
+            status_code=503,
+            detail=str(error)
+        )
+
+
+# --------------------------------------------------
+# Retrieve individual case
+# --------------------------------------------------
+
+@app.get("/api/cases/{case_id}")
+
+def get_case(case_id: int):
+
+    try:
+
+        return get_feedback_service().get_case(
+            case_id
+        )
+
+    except KeyError as error:
+
+        raise HTTPException(
+            status_code=404,
             detail=str(error)
         )
