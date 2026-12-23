@@ -10,6 +10,7 @@ import MetricCard from "./components/MetricCard";
 import AlertsTable from "./components/AlertsTable";
 import RelationshipGraph from "./components/RelationshipGraph";
 import Timeline from "./components/Timeline";
+import MonitoringDashboard from "./components/MonitoringDashboard";
 
 import "./App.css";
 
@@ -23,6 +24,8 @@ function formatAmount(value) {
 
 
 export default function App() {
+
+  const [activeView, setActiveView] = useState("dashboard");
 
   const [overview, setOverview] = useState(null);
 
@@ -46,9 +49,7 @@ export default function App() {
   const [refreshKey, setRefreshKey] = useState(0);
 
 
-  // ------------------------------------------------
-  // Load dashboard statistics and alerts
-  // ------------------------------------------------
+  // Load overview and alert data.
 
   useEffect(() => {
 
@@ -70,16 +71,15 @@ export default function App() {
         if (!active) return;
 
         setOverview(overviewData);
-
         setAlerts(alertData.alerts || []);
 
         setSelectedId((current) => {
 
-          const currentExists = alertData.alerts?.some(
+          const exists = alertData.alerts?.some(
             (alert) => alert.transaction_id === current
           );
 
-          return currentExists
+          return exists
             ? current
             : alertData.alerts?.[0]?.transaction_id || "";
 
@@ -98,6 +98,7 @@ export default function App() {
         }
 
       }
+
     }
 
     loadDashboard();
@@ -109,9 +110,7 @@ export default function App() {
   }, [refreshKey]);
 
 
-  // ------------------------------------------------
-  // Load selected transaction investigation
-  // ------------------------------------------------
+  // Retrieve selected investigation.
 
   useEffect(() => {
 
@@ -129,10 +128,10 @@ export default function App() {
 
       try {
 
-        const data = await getInvestigation(selectedId);
+        const result = await getInvestigation(selectedId);
 
         if (active) {
-          setInvestigation(data);
+          setInvestigation(result);
         }
 
       } catch (err) {
@@ -149,6 +148,7 @@ export default function App() {
         }
 
       }
+
     }
 
     loadInvestigation();
@@ -160,10 +160,6 @@ export default function App() {
   }, [selectedId, refreshKey]);
 
 
-  // ------------------------------------------------
-  // Calculated dashboard metrics
-  // ------------------------------------------------
-
   const transactionCount =
     overview?.transactions_evaluated || 0;
 
@@ -171,21 +167,17 @@ export default function App() {
     overview?.flagged_transactions || 0;
 
   const alertRate =
-    transactionCount > 0
+    transactionCount
       ? ((alertCount / transactionCount) * 100).toFixed(2)
       : "0.00";
 
-  const selectedTransaction =
-    investigation?.transaction;
+  const selected = investigation?.transaction;
 
-
-  // ------------------------------------------------
-  // Render application
-  // ------------------------------------------------
 
   return (
 
     <div className="app-shell">
+
 
       {/* SIDEBAR */}
 
@@ -212,35 +204,57 @@ export default function App() {
 
         <nav className="sidebar-nav">
 
-          <div className="nav-item active">
+          <button
+            className={`nav-item ${
+              activeView === "dashboard" ? "active" : ""
+            }`}
+            onClick={() => setActiveView("dashboard")}
+          >
             <span>◈</span>
             Intelligence Dashboard
-          </div>
+          </button>
 
-          <div className="nav-item">
+          <button
+            className="nav-item"
+            onClick={() => setActiveView("dashboard")}
+          >
             <span>⌕</span>
             Detection Centre
-          </div>
+          </button>
 
-          <div className="nav-item">
+          <button
+            className="nav-item"
+            onClick={() => setActiveView("dashboard")}
+          >
             <span>◎</span>
             Investigation Centre
-          </div>
+          </button>
 
-          <div className="nav-item">
+          <button
+            className="nav-item"
+            onClick={() => setActiveView("dashboard")}
+          >
             <span>⌘</span>
             Relationship Network
-          </div>
+          </button>
 
-          <div className="nav-item">
+          <button
+            className={`nav-item ${
+              activeView === "monitoring" ? "active" : ""
+            }`}
+            onClick={() => setActiveView("monitoring")}
+          >
             <span>◷</span>
             Drift Intelligence
-          </div>
+          </button>
 
-          <div className="nav-item">
+          <button
+            className="nav-item"
+            onClick={() => setActiveView("dashboard")}
+          >
             <span>▤</span>
             Case Management
-          </div>
+          </button>
 
         </nav>
 
@@ -257,7 +271,7 @@ export default function App() {
           </div>
 
           <div className="sidebar-footer">
-            SENTINEL PROTOTYPE · v0.1.0
+            SENTINEL PROTOTYPE · v0.2.0
           </div>
 
         </div>
@@ -272,7 +286,11 @@ export default function App() {
         <header className="topbar">
 
           <div className="breadcrumb">
-            SENTINEL <span>/</span> INTELLIGENCE
+            SENTINEL
+            <span>/</span>
+            {activeView === "monitoring"
+              ? "DRIFT INTELLIGENCE"
+              : "INTELLIGENCE"}
           </div>
 
           <div className="topbar-right">
@@ -298,376 +316,330 @@ export default function App() {
 
         <div className="page-content">
 
-          <section className="page-heading">
 
-            <div>
+          {/* DRIFT INTELLIGENCE */}
 
-              <div className="eyebrow">
-                FINANCIAL CRIME INTELLIGENCE PLATFORM
-              </div>
+          {activeView === "monitoring" ? (
 
-              <h2>Intelligence Dashboard</h2>
+            <MonitoringDashboard />
 
-              <p>
-                Detect suspicious activity. Investigate connections.
-                Understand evolving transaction behaviour.
-              </p>
-
-            </div>
-
-            <div className="dataset-indicator">
-              <span className="dataset-dot" />
-              BANKSIM DATASET
-            </div>
-
-          </section>
+          ) : (
 
 
-          {/* ERROR */}
+            /* INTELLIGENCE DASHBOARD */
 
-          {error && (
+            <>
 
-            <div className="error-banner">
-              <strong>Backend connection failed</strong>
+              <section className="page-heading">
 
-              <span>{error}</span>
+                <div>
 
-              <small>
-                Ensure FastAPI is running on port 8080.
-              </small>
-            </div>
+                  <div className="eyebrow">
+                    FINANCIAL CRIME INTELLIGENCE PLATFORM
+                  </div>
 
-          )}
+                  <h2>Intelligence Dashboard</h2>
 
+                  <p>
+                    Detect suspicious activity. Investigate
+                    connections. Understand evolving behaviour.
+                  </p>
 
-          {/* METRICS */}
-
-          <section className="metrics-grid">
-
-            <MetricCard
-              label="TRANSACTIONS EVALUATED"
-              value={
-                loading
-                  ? "..."
-                  : transactionCount.toLocaleString("en-IN")
-              }
-              description="Held-out test period"
-              icon="▤"
-            />
-
-            <MetricCard
-              label="FLAGGED TRANSACTIONS"
-              value={
-                loading
-                  ? "..."
-                  : alertCount.toLocaleString("en-IN")
-              }
-              description="Model-generated alerts"
-              icon="⚑"
-            />
-
-            <MetricCard
-              label="ALERT RATE"
-              value={
-                loading
-                  ? "..."
-                  : `${alertRate}%`
-              }
-              description="Share of evaluated transactions flagged"
-              icon="◷"
-            />
-
-            <MetricCard
-              label="DETECTION THRESHOLD"
-              value={
-                overview
-                  ? Number(
-                      overview.selected_threshold
-                    ).toFixed(3)
-                  : "..."
-              }
-              description="Selected on validation data"
-              icon="⌁"
-            />
-
-          </section>
-
-
-          {/* ALERTS */}
-
-          <section className="workspace-section">
-
-            <AlertsTable
-              alerts={alerts}
-              selectedId={selectedId}
-              onSelect={setSelectedId}
-              search={search}
-              setSearch={setSearch}
-              loading={loading}
-            />
-
-          </section>
-
-
-          {/* INVESTIGATION */}
-
-          <section className="investigation-section">
-
-            <div className="section-heading">
-
-              <div>
-                <div className="eyebrow">
-                  CASE INTELLIGENCE
                 </div>
 
-                <h2>Investigation Workspace</h2>
+                <div className="dataset-indicator">
+                  <span className="dataset-dot" />
+                  BANKSIM DATASET
+                </div>
 
-                <p>
-                  Evidence and relationships associated with
-                  the selected alert.
-                </p>
-              </div>
+              </section>
 
-              {selectedTransaction && (
 
-                <span className="selected-case-badge">
-                  {selectedTransaction.transaction_id}
-                </span>
+              {error && (
+
+                <div className="error-banner">
+                  <strong>Backend connection failed</strong>
+                  <span>{error}</span>
+                </div>
 
               )}
 
-            </div>
+
+              <section className="metrics-grid">
+
+                <MetricCard
+                  label="TRANSACTIONS EVALUATED"
+                  value={
+                    loading
+                      ? "..."
+                      : transactionCount.toLocaleString("en-IN")
+                  }
+                  description="Held-out test period"
+                  icon="▤"
+                />
+
+                <MetricCard
+                  label="FLAGGED TRANSACTIONS"
+                  value={
+                    loading
+                      ? "..."
+                      : alertCount.toLocaleString("en-IN")
+                  }
+                  description="Model-generated alerts"
+                  icon="⚑"
+                />
+
+                <MetricCard
+                  label="ALERT RATE"
+                  value={loading ? "..." : `${alertRate}%`}
+                  description="Share of evaluated transactions flagged"
+                  icon="◷"
+                />
+
+                <MetricCard
+                  label="DETECTION THRESHOLD"
+                  value={
+                    overview
+                      ? Number(
+                          overview.selected_threshold
+                        ).toFixed(3)
+                      : "..."
+                  }
+                  description="Selected using validation data"
+                  icon="⌁"
+                />
+
+              </section>
 
 
-            {investigationLoading && (
+              <section className="workspace-section">
 
-              <div className="loading-panel">
-                Retrieving transaction intelligence...
-              </div>
+                <AlertsTable
+                  alerts={alerts}
+                  selectedId={selectedId}
+                  onSelect={setSelectedId}
+                  search={search}
+                  setSearch={setSearch}
+                  loading={loading}
+                />
 
-            )}
-
-
-            {investigationError && (
-
-              <div className="error-banner">
-                {investigationError}
-              </div>
-
-            )}
+              </section>
 
 
-            {!investigationLoading &&
-              !investigationError &&
-              selectedTransaction && (
+              <section className="investigation-section">
 
-              <>
+                <div className="section-heading">
 
-                {/* TRANSACTION DETAILS */}
-
-                <div className="panel transaction-panel">
-
-                  <div className="transaction-header">
-
-                    <div>
-                      <div className="eyebrow">
-                        SELECTED TRANSACTION
-                      </div>
-
-                      <h3>
-                        {selectedTransaction.transaction_id}
-                      </h3>
+                  <div>
+                    <div className="eyebrow">
+                      CASE INTELLIGENCE
                     </div>
 
-                    <div className="flag-status">
-                      <span />
-                      FLAGGED FOR INVESTIGATION
-                    </div>
+                    <h2>Investigation Workspace</h2>
 
+                    <p>
+                      Evidence and relationships associated
+                      with the selected alert.
+                    </p>
                   </div>
 
-
-                  <div className="transaction-details-grid">
-
-                    <div>
-                      <span>CUSTOMER</span>
-                      <strong>
-                        {selectedTransaction.customer}
-                      </strong>
-                    </div>
-
-                    <div>
-                      <span>MERCHANT</span>
-                      <strong>
-                        {selectedTransaction.merchant}
-                      </strong>
-                    </div>
-
-                    <div>
-                      <span>TRANSACTION AMOUNT</span>
-                      <strong>
-                        {formatAmount(selectedTransaction.amount)}
-                      </strong>
-                    </div>
-
-                    <div>
-                      <span>SIMULATION STEP</span>
-                      <strong>
-                        {selectedTransaction.step}
-                      </strong>
-                    </div>
-
-                    <div>
-                      <span>MODEL SCORE</span>
-                      <strong className="score-value">
-                        {
-                          (
-                            selectedTransaction.fraud_probability *
-                            100
-                          ).toFixed(2)
-                        }%
-                      </strong>
-                    </div>
-
-                    <div>
-                      <span>CATEGORY</span>
-                      <strong>
-                        {selectedTransaction.category
-                          .replace("es_", "")
-                          .replaceAll("_", " ")}
-                      </strong>
-                    </div>
-
-                  </div>
+                  {selected && (
+                    <span className="selected-case-badge">
+                      {selected.transaction_id}
+                    </span>
+                  )}
 
                 </div>
 
 
-                {/* RELATIONSHIP SUMMARY */}
-
-                <div className="relationship-summary">
-
-                  <div className="summary-card">
-                    <span>CUSTOMER HISTORY MATCHES</span>
-
-                    <strong>
-                      {investigation.relationship_summary
-                        .customer_related_transactions}
-                    </strong>
+                {investigationLoading && (
+                  <div className="loading-panel">
+                    Retrieving transaction intelligence...
                   </div>
+                )}
 
-                  <div className="summary-card">
-                    <span>MERCHANT HISTORY MATCHES</span>
 
-                    <strong>
-                      {investigation.relationship_summary
-                        .merchant_related_transactions}
-                    </strong>
+                {investigationError && (
+                  <div className="error-banner">
+                    {investigationError}
                   </div>
-
-                  <div className="summary-card">
-                    <span>TIMELINE RECORDS RETURNED</span>
-
-                    <strong>
-                      {investigation.timeline.length}
-                    </strong>
-                  </div>
-
-                </div>
+                )}
 
 
-                {/* GRAPH AND TIMELINE */}
+                {selected && !investigationLoading && (
 
-                <div className="evidence-grid">
+                  <>
 
-                  <div className="panel evidence-panel">
+                    <div className="panel transaction-panel">
 
-                    <div className="panel-heading">
+                      <div className="transaction-header">
 
-                      <div>
-                        <div className="eyebrow">
-                          ENTITY INTELLIGENCE
+                        <div>
+                          <div className="eyebrow">
+                            SELECTED TRANSACTION
+                          </div>
+
+                          <h3>{selected.transaction_id}</h3>
                         </div>
 
-                        <h2>Relationship Network</h2>
-
-                        <p>
-                          Actual customer–merchant transaction links.
-                        </p>
-                      </div>
-
-                      <span className="count-badge">
-                        {investigation.graph.nodes.length} nodes
-                      </span>
-
-                    </div>
-
-                    <RelationshipGraph
-                      graph={investigation.graph}
-                    />
-
-                  </div>
-
-
-                  <div className="panel evidence-panel timeline-panel">
-
-                    <div className="panel-heading">
-
-                      <div>
-                        <div className="eyebrow">
-                          EVENT RECONSTRUCTION
+                        <div className="flag-status">
+                          <span />
+                          FLAGGED FOR INVESTIGATION
                         </div>
 
-                        <h2>Transaction Timeline</h2>
+                      </div>
 
-                        <p>
-                          Events ordered by simulation step.
-                        </p>
+
+                      <div className="transaction-details-grid">
+
+                        <div>
+                          <span>CUSTOMER</span>
+                          <strong>{selected.customer}</strong>
+                        </div>
+
+                        <div>
+                          <span>MERCHANT</span>
+                          <strong>{selected.merchant}</strong>
+                        </div>
+
+                        <div>
+                          <span>TRANSACTION AMOUNT</span>
+                          <strong>{formatAmount(selected.amount)}</strong>
+                        </div>
+
+                        <div>
+                          <span>SIMULATION STEP</span>
+                          <strong>{selected.step}</strong>
+                        </div>
+
+                        <div>
+                          <span>MODEL SCORE</span>
+                          <strong className="score-value">
+                            {(selected.fraud_probability * 100).toFixed(2)}%
+                          </strong>
+                        </div>
+
+                        <div>
+                          <span>CATEGORY</span>
+                          <strong>
+                            {selected.category
+                              .replace("es_", "")
+                              .replaceAll("_", " ")}
+                          </strong>
+                        </div>
+
                       </div>
 
                     </div>
 
-                    <Timeline
-                      events={investigation.timeline}
-                      selectedTransactionId={
-                        selectedTransaction.transaction_id
-                      }
-                    />
 
-                  </div>
+                    <div className="relationship-summary">
 
-                </div>
+                      <div className="summary-card">
+                        <span>CUSTOMER HISTORY MATCHES</span>
+                        <strong>
+                          {investigation.relationship_summary
+                            .customer_related_transactions}
+                        </strong>
+                      </div>
+
+                      <div className="summary-card">
+                        <span>MERCHANT HISTORY MATCHES</span>
+                        <strong>
+                          {investigation.relationship_summary
+                            .merchant_related_transactions}
+                        </strong>
+                      </div>
+
+                      <div className="summary-card">
+                        <span>TIMELINE RECORDS RETURNED</span>
+                        <strong>
+                          {investigation.timeline.length}
+                        </strong>
+                      </div>
+
+                    </div>
 
 
-                <div className="investigation-disclaimer">
-                  <strong>IMPORTANT — INVESTIGATION CONTEXT</strong>
+                    <div className="evidence-grid">
 
-                  <p>
-                    A model alert or relationship is not proof of
-                    financial crime. This is a retrospective
-                    benchmark investigation. Later events are shown
-                    for analysis and were not necessarily available
-                    when the original transaction occurred.
-                  </p>
-                </div>
+                      <div className="panel evidence-panel">
 
-              </>
+                        <div className="panel-heading">
 
-            )}
+                          <div>
+                            <div className="eyebrow">
+                              ENTITY INTELLIGENCE
+                            </div>
+
+                            <h2>Relationship Network</h2>
+
+                            <p>
+                              Actual customer–merchant links.
+                            </p>
+                          </div>
+
+                        </div>
+
+                        <RelationshipGraph
+                          graph={investigation.graph}
+                        />
+
+                      </div>
 
 
-            {!loading &&
-              !investigationLoading &&
-              !selectedTransaction &&
-              !error && (
+                      <div className="panel evidence-panel timeline-panel">
 
-              <div className="empty-state">
-                Select a flagged transaction to begin investigation.
-              </div>
+                        <div className="panel-heading">
 
-            )}
+                          <div>
+                            <div className="eyebrow">
+                              EVENT RECONSTRUCTION
+                            </div>
 
-          </section>
+                            <h2>Transaction Timeline</h2>
+
+                            <p>
+                              Events ordered by simulation step.
+                            </p>
+                          </div>
+
+                        </div>
+
+                        <Timeline
+                          events={investigation.timeline}
+                          selectedTransactionId={
+                            selected.transaction_id
+                          }
+                        />
+
+                      </div>
+
+                    </div>
+
+
+                    <div className="investigation-disclaimer">
+
+                      <strong>INVESTIGATION CONTEXT</strong>
+
+                      <p>
+                        A model alert or relationship is not proof
+                        of financial crime. This is a retrospective
+                        benchmark investigation. Later events are
+                        included for analysis.
+                      </p>
+
+                    </div>
+
+                  </>
+
+                )}
+
+              </section>
+
+            </>
+
+          )}
 
 
           <footer className="app-footer">

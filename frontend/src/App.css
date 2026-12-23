@@ -874,3 +874,20 @@ tbody tr.selected-row {
     height: 330px;
   }
 }
+
+.sidebar-nav .nav-item {
+  width: 100%;
+  border: 1px solid transparent;
+  background: transparent;
+  font-family: inherit;
+  text-align: left;
+}
+
+.sidebar-nav .nav-item.active {
+  border-color: #1c4866;
+  background: #10253a;
+}
+
+.sidebar-nav .nav-item:hover {
+  background: #14263a;
+}

@@ -1,0 +1,361 @@
+.drift-page {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.drift-page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.drift-page-header h2 {
+  margin: 9px 0;
+  font-size: 25px;
+  letter-spacing: -0.7px;
+}
+
+.drift-page-header p {
+  font-size: 12px;
+  color: #8193a9;
+  line-height: 1.7;
+}
+
+.monitor-status {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 13px;
+  border: 1px solid #28506b;
+  background: #10283a;
+  border-radius: 6px;
+  color: #78c9eb;
+  font-size: 9px;
+  letter-spacing: 1px;
+}
+
+.monitor-status span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #35c6a4;
+}
+
+.window-banner {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 20px;
+  padding: 23px;
+  border: 1px solid #21394d;
+  border-radius: 9px;
+  background: linear-gradient(110deg, #102337, #101c2b);
+}
+
+.window-banner > div:not(.window-separator) {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.window-banner span {
+  font-size: 9px;
+  color: #77a4c3;
+  letter-spacing: 1px;
+}
+
+.window-banner strong {
+  font-size: 19px;
+}
+
+.window-banner small {
+  font-size: 10px;
+  color: #8499ad;
+}
+
+.window-separator {
+  padding: 9px 14px;
+  border: 1px solid #294259;
+  border-radius: 5px;
+  color: #8da6bb;
+  font-size: 8px;
+  letter-spacing: 1px;
+}
+
+.drift-section-heading {
+  margin-top: 9px;
+}
+
+.drift-section-heading h3 {
+  margin: 7px 0;
+  font-size: 17px;
+}
+
+.drift-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 13px;
+}
+
+.drift-metric-card {
+  padding: 17px;
+  background: #0e1826;
+  border: 1px solid #213348;
+  border-radius: 8px;
+  min-width: 0;
+}
+
+.drift-metric-title {
+  display: block;
+  color: #819bb2;
+  font-size: 9px;
+  letter-spacing: 0.8px;
+  font-weight: 600;
+  min-height: 26px;
+}
+
+.drift-comparison-values {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.drift-comparison-values div {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.drift-comparison-values span {
+  font-size: 8px;
+  color: #71869d;
+}
+
+.drift-comparison-values strong {
+  font-family: 'DM Mono', monospace;
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+
+.drift-change {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px solid #26384a;
+  padding-top: 12px;
+  margin-top: 15px;
+  color: #7f94aa;
+  font-size: 8px;
+  letter-spacing: 0.6px;
+}
+
+.drift-change strong {
+  color: #6cc8e9;
+  font-size: 12px;
+  font-family: 'DM Mono', monospace;
+}
+
+.drift-charts-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.drift-panel {
+  min-width: 0;
+  padding: 19px;
+  background: #0e1826;
+  border: 1px solid #213348;
+  border-radius: 9px;
+}
+
+.drift-panel-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: flex-start;
+  margin-bottom: 19px;
+}
+
+.drift-panel-heading h3 {
+  margin: 0 0 7px;
+  font-size: 14px;
+}
+
+.drift-panel-heading p {
+  color: #8195a9;
+  font-size: 10px;
+  margin: 0;
+  line-height: 1.6;
+}
+
+.drift-panel-heading > span {
+  white-space: nowrap;
+  color: #61badf;
+  border: 1px solid #29475c;
+  background: #102438;
+  padding: 6px 8px;
+  border-radius: 4px;
+  font-size: 8px;
+  letter-spacing: 0.5px;
+}
+
+.drift-chart {
+  height: 260px;
+  width: 100%;
+  min-width: 0;
+}
+
+.drift-chart-note {
+  border-top: 1px solid #233448;
+  padding-top: 13px;
+  margin-top: 10px;
+  color: #8699ad;
+  font-size: 10px;
+  line-height: 1.7;
+}
+
+.drift-chart-note strong {
+  color: #66c9e8;
+}
+
+.drift-metrics-grid.confusion-matrices {
+  grid-template-columns: 1fr 1fr;
+}
+
+.confusion-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+}
+
+.confusion-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  padding: 17px 9px;
+  border: 1px solid #293b4f;
+  background: #111f2d;
+  border-radius: 6px;
+  text-align: center;
+}
+
+.confusion-cell strong {
+  font-family: 'DM Mono', monospace;
+  font-size: 19px;
+  color: #dce9f4;
+}
+
+.confusion-cell span {
+  font-size: 9px;
+  color: #8195a9;
+}
+
+.drift-interpretation-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.drift-interpretation-grid h3 {
+  font-size: 13px;
+  margin-top: 0;
+}
+
+.drift-interpretation-grid ul {
+  padding-left: 19px;
+  margin-bottom: 0;
+}
+
+.drift-interpretation-grid li {
+  padding: 7px 0;
+  color: #93a8bc;
+  font-size: 10px;
+  line-height: 1.7;
+}
+
+.interpretation-panel {
+  border-top: 2px solid #28a8d0;
+}
+
+.limitation-panel {
+  border-top: 2px solid #d1a257;
+}
+
+.monitoring-disclaimer {
+  background: #3e321b29;
+  border: 1px solid #77602c79;
+  border-radius: 7px;
+  padding: 17px;
+}
+
+.monitoring-disclaimer strong {
+  font-size: 9px;
+  color: #edc27e;
+  letter-spacing: 1px;
+}
+
+.monitoring-disclaimer p {
+  color: #b0a58c;
+  font-size: 10px;
+  line-height: 1.8;
+  margin-bottom: 0;
+}
+
+.drift-loading,
+.drift-error {
+  padding: 50px 20px;
+  text-align: center;
+  color: #a0b6c9;
+  background: #0e1826;
+  border: 1px solid #213348;
+  border-radius: 8px;
+  font-size: 12px;
+}
+
+.drift-error {
+  color: #ffb4b4;
+  border-color: #80434a;
+}
+
+@media (max-width: 1100px) {
+  .drift-metrics-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .drift-charts-grid,
+  .drift-interpretation-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .window-banner {
+    grid-template-columns: 1fr;
+  }
+
+  .window-separator {
+    width: fit-content;
+  }
+
+  .drift-metrics-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .drift-metrics-grid.confusion-matrices {
+    grid-template-columns: 1fr;
+  }
+
+  .drift-panel-heading {
+    flex-direction: column;
+  }
+
+  .drift-chart {
+    height: 230px;
+  }
+}

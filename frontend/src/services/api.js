@@ -28,4 +28,8 @@ export function getInvestigation(transactionId) {
   );
 }
 
+export function getMonitoringSummary() {
+  return request("/api/monitoring/summary");
+}
+
 export { API_BASE };
