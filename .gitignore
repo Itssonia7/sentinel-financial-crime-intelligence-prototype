@@ -24,3 +24,6 @@ data/processed/*
 *.db
 *.sqlite3
 .DS_Store
+
+# Locally generated model artifacts
+ml/artifacts/
