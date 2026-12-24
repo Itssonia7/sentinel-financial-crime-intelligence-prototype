@@ -3,7 +3,7 @@
 
 **Detect suspicious transactions. Investigate relationships. Monitor behavioural changes. Learn from investigator feedback.**
 
-SENTINEL is a financial crime intelligence prototype developed for **WCE Hackathon 2027 — Problem Statement PS1: Adaptive Financial Crime Intelligence**.
+
 
 It combines machine learning-based transaction detection, relationship investigation, historical monitoring and human-in-the-loop feedback in a unified intelligence workspace.
 
