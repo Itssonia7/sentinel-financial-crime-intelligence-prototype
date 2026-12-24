@@ -31,6 +31,8 @@ from ui_pages.investigation import (
 from ui_pages.monitoring import render_monitoring
 
 from ui_pages.cases import render_cases
+from ui_pages.dashboard import render as render_analytics_dashboard
+from theme import apply_theme
 
 
 # --------------------------------------------------
@@ -43,6 +45,8 @@ st.set_page_config(
     layout="wide",
     initial_sidebar_state="expanded"
 )
+
+apply_theme()
 
 
 # --------------------------------------------------
@@ -290,7 +294,7 @@ def render_dashboard():
 
 if page == "Intelligence Dashboard":
 
-    render_dashboard()
+    render_analytics_dashboard()
 
 elif page == "Investigation Centre":
 
