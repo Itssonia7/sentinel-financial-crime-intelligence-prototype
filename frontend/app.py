@@ -1,11 +1,5 @@
 """
 SENTINEL - Streamlit Application
-
-Modules:
-1. Intelligence Dashboard
-2. Investigation Centre
-3. Drift Intelligence
-4. Case Management
 """
 
 import sys
@@ -14,16 +8,14 @@ from pathlib import Path
 import pandas as pd
 import streamlit as st
 
-
 # --------------------------------------------------
-# 1. Project imports
+# Project imports
 # --------------------------------------------------
 
 APP_DIR = Path(__file__).resolve().parent
 
 if str(APP_DIR) not in sys.path:
     sys.path.insert(0, str(APP_DIR))
-
 
 from api_client import (
     APIError,
@@ -32,12 +24,17 @@ from api_client import (
     get_alerts
 )
 
-from ui_pages.investigation import render as render_investigation
+from ui_pages.investigation import (
+    render as render_investigation
+)
+
 from ui_pages.monitoring import render_monitoring
+
+from ui_pages.cases import render_cases
 
 
 # --------------------------------------------------
-# 2. Application configuration
+# Application configuration
 # --------------------------------------------------
 
 st.set_page_config(
@@ -49,7 +46,7 @@ st.set_page_config(
 
 
 # --------------------------------------------------
-# 3. Global styling
+# Global styling
 # --------------------------------------------------
 
 st.markdown("""
@@ -107,7 +104,7 @@ div[data-testid="stMetricValue"] {
 
 
 # --------------------------------------------------
-# 4. Sidebar navigation
+# Sidebar navigation
 # --------------------------------------------------
 
 with st.sidebar:
@@ -133,8 +130,6 @@ with st.sidebar:
 
     st.divider()
 
-    # Backend status
-
     try:
 
         health = get_health()
@@ -158,12 +153,11 @@ with st.sidebar:
     st.divider()
 
     st.caption("SENTINEL PROTOTYPE · v0.3.0")
-
     st.caption("WCE HACKATHON")
 
 
 # --------------------------------------------------
-# 5. Intelligence Dashboard
+# Intelligence Dashboard
 # --------------------------------------------------
 
 def render_dashboard():
@@ -192,7 +186,6 @@ def render_dashboard():
         )
 
         transactions = overview["transactions_evaluated"]
-
         flagged = overview["flagged_transactions"]
 
         alert_rate = (
@@ -202,45 +195,33 @@ def render_dashboard():
 
         threshold = overview["selected_threshold"]
 
-        # ------------------------------------------
-        # Dashboard metrics
-        # ------------------------------------------
-
         col1, col2, col3, col4 = st.columns(4)
 
         with col1:
-
             st.metric(
                 "Transactions Evaluated",
                 f"{transactions:,}"
             )
 
         with col2:
-
             st.metric(
                 "Flagged Transactions",
                 f"{flagged:,}"
             )
 
         with col3:
-
             st.metric(
                 "Alert Rate",
                 f"{alert_rate:.2f}%"
             )
 
         with col4:
-
             st.metric(
                 "Detection Threshold",
                 f"{threshold:.3f}"
             )
 
         st.divider()
-
-        # ------------------------------------------
-        # Flagged transactions
-        # ------------------------------------------
 
         st.markdown("### Flagged Transactions")
 
@@ -290,9 +271,7 @@ def render_dashboard():
 
         else:
 
-            st.info(
-                "No flagged transactions available."
-            )
+            st.info("No flagged transactions available.")
 
         st.caption(
             "A model alert is not confirmation of financial crime."
@@ -306,41 +285,28 @@ def render_dashboard():
 
 
 # --------------------------------------------------
-# 6. Application routing
+# Application routing
 # --------------------------------------------------
 
 if page == "Intelligence Dashboard":
 
     render_dashboard()
 
-
 elif page == "Investigation Centre":
 
     render_investigation()
-
 
 elif page == "Drift Intelligence":
 
     render_monitoring()
 
-
 elif page == "Case Management":
 
-    st.markdown(
-        '<p class="eyebrow">INVESTIGATION OPERATIONS</p>',
-        unsafe_allow_html=True
-    )
-
-    st.title("Case Management")
-
-    st.info(
-        "The Streamlit case management interface will "
-        "be implemented in the next development milestone."
-    )
+    render_cases()
 
 
 # --------------------------------------------------
-# 7. Footer
+# Footer
 # --------------------------------------------------
 
 st.divider()
