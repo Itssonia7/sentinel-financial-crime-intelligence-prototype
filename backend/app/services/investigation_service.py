@@ -145,39 +145,62 @@ class InvestigationService:
 
     def get_overview(self):
 
-        return {
+        # Aggregate actual model predictions by simulation step.
+        # Dataset fraud labels are not loaded or used here.
 
+        trend_frame = (
+            self.predictions
+            .groupby("step", as_index=False)
+            .agg(
+                transactions=("transaction_id", "count"),
+                flagged_transactions=("is_flagged", "sum")
+            )
+            .sort_values("step")
+        )
+
+        transaction_volume_trend = [
+            {
+                "step": int(row.step),
+                "transactions": int(row.transactions),
+                "flagged_transactions": int(row.flagged_transactions)
+            }
+            for row in trend_frame.itertuples(index=False)
+        ]
+
+        total_transactions = int(len(self.predictions))
+        flagged_transactions = int(len(self.alerts))
+        unflagged_transactions = (
+            total_transactions - flagged_transactions
+        )
+
+        return {
             "dataset": "BankSim",
 
             "evaluation_period": {
-                "start_step": 125,
-                "end_step": 179
+                "start_step": int(self.predictions["step"].min()),
+                "end_step": int(self.predictions["step"].max())
             },
 
-            "transactions_evaluated": int(
-                len(self.predictions)
-            ),
+            "transactions_evaluated": total_transactions,
 
-            "flagged_transactions": int(
-                len(self.alerts)
-            ),
+            "flagged_transactions": flagged_transactions,
 
             "model_version": str(
                 self.predictions["model_version"].iloc[0]
             ),
 
             "selected_threshold": float(
-                self.predictions[
-                    "decision_threshold"
-                ].iloc[0]
-            )
+                self.predictions["decision_threshold"].iloc[0]
+            ),
 
+            "transaction_volume_trend": transaction_volume_trend,
+
+            "alert_distribution": {
+                "flagged": flagged_transactions,
+                "not_flagged": unflagged_transactions
+            }
         }
 
-
-    # --------------------------------------------------
-    # 6. Retrieve flagged transactions
-    # --------------------------------------------------
 
     def get_alerts(self, limit=20, offset=0):
 
