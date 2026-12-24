@@ -32,7 +32,8 @@ from api_client import (
     get_alerts
 )
 
-from pages.investigation import render as render_investigation
+from ui_pages.investigation import render as render_investigation
+from ui_pages.monitoring import render_monitoring
 
 
 # --------------------------------------------------
@@ -52,7 +53,6 @@ st.set_page_config(
 # --------------------------------------------------
 
 st.markdown("""
-
 <style>
 
 .stApp {
@@ -103,7 +103,6 @@ div[data-testid="stMetricValue"] {
 }
 
 </style>
-
 """, unsafe_allow_html=True)
 
 
@@ -322,17 +321,7 @@ elif page == "Investigation Centre":
 
 elif page == "Drift Intelligence":
 
-    st.markdown(
-        '<p class="eyebrow">ADAPTIVE MONITORING ENGINE</p>',
-        unsafe_allow_html=True
-    )
-
-    st.title("Drift Intelligence")
-
-    st.info(
-        "The Streamlit monitoring interface will be "
-        "implemented in the next development milestone."
-    )
+    render_monitoring()
 
 
 elif page == "Case Management":
