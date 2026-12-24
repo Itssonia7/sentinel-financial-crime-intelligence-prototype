@@ -1,7 +1,11 @@
 """
 SENTINEL - Streamlit Application
 
-Adaptive Financial Crime Intelligence Platform.
+Modules:
+1. Intelligence Dashboard
+2. Investigation Centre
+3. Drift Intelligence
+4. Case Management
 """
 
 import sys
@@ -12,12 +16,14 @@ import streamlit as st
 
 
 # --------------------------------------------------
-# 1. Application configuration
+# 1. Project imports
 # --------------------------------------------------
 
 APP_DIR = Path(__file__).resolve().parent
 
-sys.path.insert(0, str(APP_DIR))
+if str(APP_DIR) not in sys.path:
+    sys.path.insert(0, str(APP_DIR))
+
 
 from api_client import (
     APIError,
@@ -26,22 +32,23 @@ from api_client import (
     get_alerts
 )
 
+from pages.investigation import render as render_investigation
+
+
+# --------------------------------------------------
+# 2. Application configuration
+# --------------------------------------------------
 
 st.set_page_config(
-
     page_title="SENTINEL | Financial Intelligence",
-
     page_icon="🛡️",
-
     layout="wide",
-
     initial_sidebar_state="expanded"
-
 )
 
 
 # --------------------------------------------------
-# 2. Styling
+# 3. Global styling
 # --------------------------------------------------
 
 st.markdown("""
@@ -65,13 +72,6 @@ st.markdown("""
 
 h1, h2, h3 {
     color: #e8edf5;
-}
-
-.metric-card {
-    background: #0e1826;
-    border: 1px solid #213348;
-    border-radius: 10px;
-    padding: 18px;
 }
 
 .eyebrow {
@@ -108,7 +108,7 @@ div[data-testid="stMetricValue"] {
 
 
 # --------------------------------------------------
-# 3. Sidebar
+# 4. Sidebar navigation
 # --------------------------------------------------
 
 with st.sidebar:
@@ -122,28 +122,19 @@ with st.sidebar:
     st.markdown("### WORKSPACE")
 
     page = st.radio(
-
         "Navigation",
-
         [
-
             "Intelligence Dashboard",
-
             "Investigation Centre",
-
             "Drift Intelligence",
-
             "Case Management"
-
         ],
-
         label_visibility="collapsed"
-
     )
 
     st.divider()
 
-    # Backend connectivity
+    # Backend status
 
     try:
 
@@ -173,10 +164,10 @@ with st.sidebar:
 
 
 # --------------------------------------------------
-# 4. Dashboard
+# 5. Intelligence Dashboard
 # --------------------------------------------------
 
-if page == "Intelligence Dashboard":
+def render_dashboard():
 
     st.markdown(
         '<p class="eyebrow">FINANCIAL CRIME INTELLIGENCE PLATFORM</p>',
@@ -212,8 +203,9 @@ if page == "Intelligence Dashboard":
 
         threshold = overview["selected_threshold"]
 
-
-        # Metrics
+        # ------------------------------------------
+        # Dashboard metrics
+        # ------------------------------------------
 
         col1, col2, col3, col4 = st.columns(4)
 
@@ -245,8 +237,11 @@ if page == "Intelligence Dashboard":
                 f"{threshold:.3f}"
             )
 
-
         st.divider()
+
+        # ------------------------------------------
+        # Flagged transactions
+        # ------------------------------------------
 
         st.markdown("### Flagged Transactions")
 
@@ -261,19 +256,12 @@ if page == "Intelligence Dashboard":
             df = pd.DataFrame(alerts)
 
             display_columns = [
-
                 "transaction_id",
-
                 "customer",
-
                 "merchant",
-
                 "amount",
-
                 "step",
-
                 "fraud_probability"
-
             ]
 
             df = df[display_columns].copy()
@@ -282,46 +270,34 @@ if page == "Intelligence Dashboard":
                 df["fraud_probability"] * 100
             ).round(2)
 
+            df["amount"] = df["amount"].round(2)
+
             df = df.rename(
-
                 columns={
-
                     "transaction_id": "Transaction ID",
-
                     "customer": "Customer",
-
                     "merchant": "Merchant",
-
                     "amount": "Amount",
-
                     "step": "Simulation Step",
-
                     "fraud_probability": "Risk Score (%)"
-
                 }
-
             )
 
             st.dataframe(
-
                 df,
-
                 use_container_width=True,
-
                 hide_index=True
-
             )
 
         else:
 
-            st.info("No flagged transactions available.")
-
+            st.info(
+                "No flagged transactions available."
+            )
 
         st.caption(
-            "Benchmark evaluation data. A model alert is not "
-            "confirmation of financial crime."
+            "A model alert is not confirmation of financial crime."
         )
-
 
     except APIError as error:
 
@@ -331,34 +307,55 @@ if page == "Intelligence Dashboard":
 
 
 # --------------------------------------------------
-# 5. Other sections - implemented next
+# 6. Application routing
 # --------------------------------------------------
+
+if page == "Intelligence Dashboard":
+
+    render_dashboard()
+
 
 elif page == "Investigation Centre":
 
-    st.title("Investigation Centre")
-
-    st.info(
-        "The interactive investigation workspace "
-        "will be implemented in the next milestone."
-    )
+    render_investigation()
 
 
 elif page == "Drift Intelligence":
 
+    st.markdown(
+        '<p class="eyebrow">ADAPTIVE MONITORING ENGINE</p>',
+        unsafe_allow_html=True
+    )
+
     st.title("Drift Intelligence")
 
     st.info(
-        "The historical monitoring dashboard "
-        "will be integrated in the next milestone."
+        "The Streamlit monitoring interface will be "
+        "implemented in the next development milestone."
     )
 
 
 elif page == "Case Management":
 
+    st.markdown(
+        '<p class="eyebrow">INVESTIGATION OPERATIONS</p>',
+        unsafe_allow_html=True
+    )
+
     st.title("Case Management")
 
     st.info(
-        "Investigator feedback and case history "
-        "will be integrated in the next milestone."
+        "The Streamlit case management interface will "
+        "be implemented in the next development milestone."
     )
+
+
+# --------------------------------------------------
+# 7. Footer
+# --------------------------------------------------
+
+st.divider()
+
+st.caption(
+    "SENTINEL · ADAPTIVE FINANCIAL CRIME INTELLIGENCE"
+)
